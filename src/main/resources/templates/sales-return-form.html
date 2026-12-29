@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Sales Return - US Computers</title>
+
+    <!-- Modern Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --emerald: #16a34a;
+            --emerald-hover: #15803d;
+            --radius-lg: 14px;
+            --radius-md: 8px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.06), 0 2px 4px -2px rgb(0 0 0 / 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 32px 20px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1220px;
+            margin: 0 auto;
+        }
+
+        /* Header Section */
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .title-group h2 {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 4px 0;
+            letter-spacing: -0.02em;
+        }
+
+        .title-group p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            font-family: inherit;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            transition: all 0.18s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: #ffffff;
+            color: var(--text-main);
+            border-color: var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        /* Alert Messages */
+        .alert {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+        }
+
+        .alert-success {
+            background-color: #ecfdf5;
+            color: #065f46;
+            border-color: #a7f3d0;
+        }
+
+        .alert-error {
+            background-color: #fef2f2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: #ffffff;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .card-header p {
+            margin: 3px 0 0 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .card-body {
+            padding: 22px 24px;
+        }
+
+        /* Bill Search Form */
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .search-input-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .search-input-wrap svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 11px 14px 11px 42px;
+            font-family: inherit;
+            font-size: 0.925rem;
+            color: var(--text-main);
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+        }
+
+        .search-input:focus {
+            background-color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        /* Bill Meta Summary Grid */
+        .bill-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            padding: 18px 24px;
+            background-color: #f8fafc;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .summary-item {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+        }
+
+        .summary-label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .summary-value {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .bill-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            color: var(--primary);
+        }
+
+        /* Table Styles */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 960px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 16px 18px;
+            font-size: 0.875rem;
+            color: var(--text-main);
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background-color: #fafbfc;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .warranty-text {
+            font-size: 0.825rem;
+            color: var(--text-muted);
+        }
+
+        .qty-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .qty-sold {
+            background-color: #f1f5f9;
+            color: #334155;
+        }
+
+        .qty-returned {
+            background-color: #fffbeb;
+            color: #b45309;
+        }
+
+        .qty-remaining {
+            background-color: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+
+        .qty-zero {
+            background-color: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        .unit-price {
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            color: #334155;
+            white-space: nowrap;
+        }
+
+        /* Return Action Form inside Table Cell */
+        .return-form {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 240px;
+        }
+
+        .return-inputs-row {
+            display: grid;
+            grid-template-columns: 95px 1fr;
+            gap: 8px;
+        }
+
+        .mini-input {
+            width: 100%;
+            padding: 8px 10px;
+            font-family: inherit;
+            font-size: 0.825rem;
+            color: var(--text-main);
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .mini-input:focus {
+            background-color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+        }
+
+        .mini-input:disabled {
+            background-color: #f1f5f9;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .btn-process {
+            width: 100%;
+            padding: 8px 12px;
+            font-family: inherit;
+            font-size: 0.825rem;
+            font-weight: 600;
+            color: #ffffff;
+            background-color: var(--emerald);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn-process:hover:not(:disabled) {
+            background-color: var(--emerald-hover);
+        }
+
+        .btn-process:disabled {
+            background-color: #cbd5e1;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 16px 12px;
+            }
+
+            .card-header,
+            .card-body,
+            .bill-summary-grid {
+                padding: 16px;
+            }
+
+            .search-form .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="title-group">
+            <h2>New Sales Return</h2>
+            <p>US Computers • Look up an original invoice to return purchased items</p>
+        </div>
+
+        <a th:href="@{/sales-returns}" class="btn btn-secondary">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Back to Sales Returns
+        </a>
+    </div>
+
+    <!-- Success Message -->
+    <div class="alert alert-success" th:if="${success}">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span th:text="${success}"></span>
+    </div>
+
+    <!-- Error Message -->
+    <div class="alert alert-error" th:if="${error}">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span th:text="${error}"></span>
+    </div>
+
+    <!-- Search Original Bill Card -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Find Original Bill</h3>
+            <p>Enter the invoice bill number to load sold products and returnable quantities.</p>
+        </div>
+
+        <div class="card-body">
+            <form th:action="@{/sales-returns/search}" method="post" class="search-form">
+                <div class="search-input-wrap">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input type="text"
+                           name="billNumber"
+                           class="search-input"
+                           placeholder="Enter Original Bill Number (e.g. INV-0001)"
+                           required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    Search Bill
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Display Bill Details & Returnable Items -->
+    <div class="card" th:if="${sale != null}">
+
+        <div class="card-header">
+            <h3>Original Bill Details &amp; Returnable Products</h3>
+            <p>Enter the return quantity and reason for each item you wish to refund.</p>
+        </div>
+
+        <!-- Bill Summary Strip -->
+        <div class="bill-summary-grid">
+            <div class="summary-item">
+                <span class="summary-label">Bill Number</span>
+                <span class="summary-value bill-code" th:text="${sale.billNumber}"></span>
+            </div>
+
+            <div class="summary-item">
+                <span class="summary-label">Sale Date</span>
+                <span class="summary-value" th:text="${sale.saleDate}"></span>
+            </div>
+
+            <div class="summary-item">
+                <span class="summary-label">Payment Method</span>
+                <span class="summary-value" th:text="${sale.paymentMethod}"></span>
+            </div>
+        </div>
+
+        <!-- Products Table -->
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>Product / Item</th>
+                    <th>Warranty</th>
+                    <th class="text-center">Sold Qty</th>
+                    <th class="text-center">Returned</th>
+                    <th class="text-center">Remaining</th>
+                    <th class="text-right">Unit Price</th>
+                    <th>Return Details</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="item : ${items}">
+
+                    <td class="product-name" th:text="${item.displayProductName}"></td>
+
+                    <td class="warranty-text" th:text="${item.warranty}"></td>
+
+                    <td class="text-center">
+                        <span class="qty-pill qty-sold" th:text="${item.quantity}"></span>
+                    </td>
+
+                    <td class="text-center">
+                        <span class="qty-pill qty-returned" th:text="${returnedQuantities[item.id]}"></span>
+                    </td>
+
+                    <td class="text-center">
+                        <span th:class="${(item.quantity - returnedQuantities[item.id] > 0) ? 'qty-pill qty-remaining' : 'qty-pill qty-zero'}"
+                              th:text="${item.quantity - returnedQuantities[item.id]}"></span>
+                    </td>
+
+                    <td class="text-right unit-price" th:text="${item.sellingPrice}"></td>
+
+                    <td>
+                        <form th:action="@{/sales-returns/process}"
+                              method="post"
+                              class="return-form">
+
+                            <input type="hidden"
+                                   name="saleItemId"
+                                   th:value="${item.id}">
+
+                            <div class="return-inputs-row">
+                                <input type="number"
+                                       name="quantity"
+                                       class="mini-input"
+                                       min="1"
+                                       th:max="${item.quantity - returnedQuantities[item.id]}"
+                                       th:disabled="${item.quantity - returnedQuantities[item.id] <= 0}"
+                                       placeholder="Qty"
+                                       required>
+
+                                <input type="text"
+                                       name="reason"
+                                       class="mini-input"
+                                       placeholder="Return reason"
+                                       maxlength="255"
+                                       th:disabled="${item.quantity - returnedQuantities[item.id] <= 0}"
+                                       required>
+                            </div>
+
+                            <button type="submit"
+                                    class="btn-process"
+                                    th:disabled="${item.quantity - returnedQuantities[item.id] <= 0}">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+                                </svg>
+                                <span th:text="${item.quantity - returnedQuantities[item.id] <= 0 ? 'Fully Returned' : 'Process Return'}">Process Return</span>
+                            </button>
+
+                        </form>
+                    </td>
+
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

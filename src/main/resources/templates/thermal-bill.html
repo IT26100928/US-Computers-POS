@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Thermal Receipt - US Computers</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 20px;
+        }
+
+        .receipt {
+            width: 72mm;
+            box-sizing: border-box;
+            margin: auto;
+            background: white;
+            padding: 10px;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        h2, h3, p {
+            text-align: center;
+            margin: 5px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 5px 2px;
+            text-align: left;
+            border-bottom: 1px dashed #777;
+        }
+
+        .right {
+            text-align: right;
+        }
+
+        .total {
+            margin-top: 15px;
+            text-align: right;
+        }
+
+        .print-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+
+        @media print {
+
+            @page {
+                margin: 0;
+            }
+
+            body {
+                background: white;
+                margin: 0;
+                padding: 0;
+            }
+
+            body.paper-80 {
+                width: 80mm;
+            }
+
+            body.paper-58 {
+                width: 58mm;
+            }
+
+            body.paper-58 .receipt {
+                width: 50mm;
+            }
+
+            body.paper-80 .receipt {
+                width: 72mm;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+<div class="no-print" style="text-align: center; margin: 15px;">
+    <label for="paperSize">Receipt Size:</label>
+
+    <select id="paperSize" onchange="changePaperSize()">
+        <option value="80">80mm</option>
+        <option value="58">58mm</option>
+    </select>
+</div>
+
+<div class="receipt">
+
+    <h2 th:text="${shopSettings.shopName}">
+        US COMPUTERS
+    </h2>
+
+    <p>
+        Address:
+        <span th:text="${shopSettings.address}"></span>
+    </p>
+
+    <p>
+        Phone:
+        <span th:text="${shopSettings.phone}"></span>
+    </p>
+
+    <hr>
+
+    <h3>SALES RECEIPT</h3>
+
+    <p>
+        Bill:
+        <span th:text="${sale.billNumber}"></span>
+    </p>
+
+    <p>
+        Date:
+        <span th:text="${#temporals.format(sale.saleDate, 'yyyy-MM-dd HH:mm:ss')}"></span>
+    </p>
+
+    <p>
+        Payment:
+        <span th:text="${sale.paymentMethod}"></span>
+    </p>
+
+    <hr>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Product</th>
+            <th>Qty</th>
+            <th class="right">Total</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="item : ${items}">
+            <td>
+                <span th:text="${item.displayProductName}"></span>
+                <br>
+                <small>
+                    Warranty:
+                    <span th:text="${item.warranty}"></span>
+                </small>
+            </td>
+
+            <td th:text="${item.quantity}"></td>
+
+            <td class="right"
+                th:text="${item.totalPrice}">
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <div class="total">
+
+        <p>
+            Subtotal:
+            Rs. <span th:text="${#numbers.formatDecimalsale.subtotal, 1, 2)}"></span>
+        </p>
+
+        <p>
+            Discount:
+            Rs. <span th:text="${#numbers.formatDecimal(sale.discount, 1, 2)}"></span>
+        </p>
+
+        <h3>
+            TOTAL:
+            Rs. <span th:text="${#numbers.formatDecimal(sale.totalAmount, 1, 2)}"></span>
+        </h3>
+
+    </div>
+
+    <hr>
+
+    <p>Thank You for Shopping!</p>
+    <p>Please Keep This Receipt Safe.</p>
+
+</div>
+
+<button class="print-btn no-print"
+        onclick="window.print()">
+    Print Thermal Receipt
+</button>
+<script>
+    function changePaperSize() {
+        const size = document.getElementById("paperSize").value;
+
+        document.body.classList.remove("paper-58", "paper-80");
+        document.body.classList.add("paper-" + size);
+    }
+
+    changePaperSize();
+</script>
+
+</body>
+</html>

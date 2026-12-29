@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sale Details - US Computers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-md: 0 8px 24px -10px rgba(15, 23, 42, 0.12);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-body); color: var(--text-main); padding: 28px 20px 48px; }
+        .invoice { background: var(--bg-surface); max-width: 820px; margin: 0 auto; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 34px; box-shadow: var(--shadow-md); }
+        .shop-header { text-align: center; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); margin-bottom: 22px; }
+        .shop-header h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-main); }
+        .shop-header img { max-width: 180px; max-height: 90px; object-fit: contain; margin: 12px auto 8px; display: block; }
+        .shop-header p { font-size: 13.5px; color: var(--text-muted); line-height: 1.6; }
+        .invoice-meta { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; background: var(--bg-subtle); border: 1px solid var(--border-color); padding: 16px 18px; border-radius: var(--radius-md); margin-bottom: 22px; }
+        .invoice-meta h3 { font-size: 15px; font-weight: 700; color: #1e3a8a; letter-spacing: 0.04em; margin-bottom: 6px; }
+        .invoice-meta p { font-size: 13.5px; color: #334155; line-height: 1.65; }
+        .table-wrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+        table { width: 100%; border-collapse: collapse; min-width: 560px; }
+        th, td { padding: 12px 14px; text-align: left; font-size: 13.5px; border-bottom: 1px solid var(--border-color); }
+        th { background: #0f172a; color: #fff; font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.03em; }
+        tbody tr:last-child td { border-bottom: none; }
+        .text-right { text-align: right; }
+        .totals-box { margin-top: 22px; margin-left: auto; max-width: 320px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+        .totals-row { display: flex; justify-content: space-between; color: var(--text-muted); }
+        .totals-row strong { color: var(--text-main); }
+        .totals-grand { display: flex; justify-content: space-between; padding-top: 10px; border-top: 2px solid var(--text-main); font-size: 18px; font-weight: 700; color: var(--text-main); }
+        .footer-note { text-align: center; margin-top: 32px; padding-top: 18px; border-top: 1px dashed #cbd5e1; color: var(--text-muted); font-size: 13px; line-height: 1.6; }
+        .footer-note h4 { color: var(--text-main); font-size: 14.5px; margin-bottom: 4px; }
+        .actions { display: flex; justify-content: center; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+        .btn { height: 42px; padding: 0 20px; border: none; border-radius: 9px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-ghost { background: var(--bg-subtle); color: #334155; border: 1px solid var(--border-color); }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .invoice { max-width: 100%; border: none; box-shadow: none; padding: 12px; }
+            .no-print { display: none !important; }
+            th { background: #e2e8f0 !important; color: #0f172a !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+            table { min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="invoice">
+    <div class="shop-header">
+        <h2 th:text="${shopSettings.shopName}">US COMPUTERS</h2>
+        <img th:if="${shopSettings.logoPath != null and !shopSettings.logoPath.isBlank()}"
+             th:src="${shopSettings.logoPath}"
+             alt="US Computers Logo">
+        <p>
+            Address: <span th:text="${shopSettings.address}"></span><br>
+            Phone: <span th:text="${shopSettings.phone}"></span>
+        </p>
+    </div>
+
+    <div class="invoice-meta">
+        <div>
+            <h3>SALES INVOICE</h3>
+            <p>Bill Number: <strong th:text="${sale.billNumber}"></strong></p>
+        </div>
+        <div style="text-align: right;">
+            <p>Date: <span th:text="${#temporals.format(sale.saleDate, 'yyyy-MM-dd HH:mm:ss')}"></span></p>
+            <p>Payment Method: <strong th:text="${sale.paymentMethod}"></strong></p>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Product</th>
+                <th class="text-right">Qty</th>
+                <th class="text-right">Unit Price</th>
+                <th>Warranty</th>
+                <th class="text-right">Total</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${items}">
+                <td th:text="${item.displayProductName}"></td>
+                <td class="text-right" th:text="${item.quantity}"></td>
+                <td class="text-right" th:text="${#numbers.formatDecimal(item.sellingPrice, 1, 2)}"></td>
+                <td th:text="${item.warranty}"></td>
+                <td class="text-right"><strong th:text="${#numbers.formatDecimal(item.totalPrice, 1, 2)}"></strong></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="totals-box">
+        <div class="totals-row">
+            <span>Subtotal</span>
+            <strong>Rs. <span th:text="${#numbers.formatDecimal(sale.subtotal, 1, 2)}">0.00</span></strong>
+        </div>
+        <div class="totals-row">
+            <span>Discount</span>
+            <strong>Rs. <span th:text="${#numbers.formatDecimal(sale.discount, 1, 2)}">0.00</span></strong>
+        </div>
+        <div class="totals-grand">
+            <span>Grand Total</span>
+            <span>Rs. <span th:text="${#numbers.formatDecimal(sale.totalAmount, 1, 2)}">0.00</span></span>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        <h4>Thank You for Shopping with US Computers!</h4>
+        <p>We appreciate your business.</p>
+        <p>For warranty claims, please keep this invoice safe.</p>
+    </div>
+
+    <div class="actions no-print">
+        <button class="btn btn-primary" type="button" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Bill</button>
+        <a class="btn btn-ghost" th:href="@{/sales}"><i class="fa-solid fa-arrow-left"></i> Back to Sales</a>
+    </div>
+</div>
+</body>
+</html>

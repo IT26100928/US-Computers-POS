@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Purchase - US Computers</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --primary-ring: rgba(37, 99, 235, 0.14);
+            --dark: #0f172a;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+            --success-border: #bbf7d0;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --danger-border: #fecaca;
+            --warning: #d97706;
+            --warning-bg: #fffbeb;
+            --warning-border: #fde68a;
+            --gray-btn: #475569;
+            --gray-btn-hover: #334155;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 10px 24px -10px rgba(15, 23, 42, 0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            padding: 28px 20px 48px;
+            line-height: 1.5;
+        }
+
+        .page-wrapper { max-width: 1180px; margin: 0 auto; }
+        .page-wrapper.narrow { max-width: 680px; }
+
+        .page-header {
+            background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 100%);
+            color: #ffffff;
+            padding: 22px 26px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-left { display: flex; align-items: center; gap: 14px; }
+        .header-icon {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: rgba(255, 255, 255, 0.14);
+            display: flex; align-items: center; justify-content: center; font-size: 19px;
+        }
+        .page-header h1, .page-header h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #ffffff; }
+        .page-header p { font-size: 13px; color: #cbd5e1; margin-top: 2px; }
+
+        .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 26px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 20px;
+        }
+
+        .card h2, .card h3 {
+            font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 16px;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .alert {
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px 16px; border-radius: var(--radius-md);
+            margin-bottom: 18px; font-size: 14px; font-weight: 500;
+        }
+        .alert-success, .success {
+            background: var(--success-bg); color: #166534;
+            border: 1px solid var(--success-border);
+            padding: 12px 16px; border-radius: var(--radius-md); margin-bottom: 18px; font-size: 14px; font-weight: 500;
+        }
+        .alert-error, .error {
+            background: var(--danger-bg); color: #991b1b;
+            border: 1px solid var(--danger-border);
+            padding: 12px 16px; border-radius: var(--radius-md); margin-bottom: 18px; font-size: 14px; font-weight: 500;
+        }
+
+        .form-group { margin-bottom: 16px; }
+        .form-grid {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px;
+        }
+        .form-grid .full { grid-column: 1 / -1; }
+
+        label {
+            display: block; font-size: 13px; font-weight: 600;
+            color: #334155; margin-bottom: 6px;
+        }
+
+        input, select, textarea {
+            width: 100%; padding: 10px 12px;
+            border: 1px solid #cbd5e1; border-radius: 9px;
+            font-family: inherit; font-size: 14px; color: var(--text-main);
+            background: #f8fafc; outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+        input:not([type="checkbox"]):not([type="radio"]), select { height: 42px; }
+        textarea { min-height: 92px; resize: vertical; }
+        input:focus, select:focus, textarea:focus {
+            background: #ffffff; border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-ring);
+        }
+        input[readonly] { background: #e2e8f0; color: #475569; cursor: not-allowed; }
+
+        .note { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+
+        .btn, button {
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            padding: 10px 18px; border-radius: 9px; border: none;
+            font-family: inherit; font-size: 13.5px; font-weight: 600;
+            text-decoration: none; cursor: pointer; transition: all 0.2s ease;
+            background: var(--primary); color: #ffffff;
+        }
+        .btn:hover, button:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn-block { width: 100%; height: 46px; font-size: 14.5px; }
+        .btn-success, .green { background: var(--success); color: #ffffff; }
+        .btn-success:hover, .green:hover { background: #15803d; }
+        .btn-danger, .delete-button { background: var(--danger); color: #ffffff; }
+        .btn-danger:hover, .delete-button:hover { background: #b91c1c; }
+        .btn-gray, .gray { background: var(--gray-btn); color: #ffffff; }
+        .btn-gray:hover, .gray:hover { background: var(--gray-btn-hover); }
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.14); color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+        }
+        .btn-ghost:hover { background: rgba(255, 255, 255, 0.24); }
+        .btn-outline {
+            background: #ffffff; color: #334155; border: 1px solid #cbd5e1;
+        }
+        .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+
+        .form-actions {
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+            margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border-color);
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 14px; margin: 16px 0 22px;
+        }
+        .kpi-card {
+            background: var(--bg-surface); border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg); padding: 18px 20px;
+            box-shadow: var(--shadow-sm);
+        }
+        .kpi-card span { font-size: 12.5px; font-weight: 500; color: var(--text-muted); display: block; margin-bottom: 6px; }
+        .kpi-card strong { font-size: 20px; font-weight: 700; color: var(--text-main); }
+
+        .summary-banner {
+            background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 100%);
+            color: #ffffff; padding: 24px 26px; border-radius: var(--radius-lg);
+            margin-bottom: 20px; box-shadow: var(--shadow-md);
+        }
+        .summary-banner h3 { color: #cbd5e1; font-size: 13.5px; font-weight: 500; margin-bottom: 6px; }
+        .summary-banner h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+        .summary-banner p { font-size: 13px; color: #cbd5e1; }
+
+        .status-card {
+            border-radius: var(--radius-lg); padding: 20px 24px; margin-bottom: 20px;
+        }
+        .status-card.ok { background: var(--success-bg); border: 1px solid var(--success-border); color: #166534; }
+        .status-card.ok h3 { color: #166534; margin-bottom: 6px; font-size: 16px; }
+
+        /* Tables */
+        .table-wrap {
+            width: 100%; overflow-x: auto;
+            border: 1px solid var(--border-color); border-radius: var(--radius-md);
+            background: var(--bg-surface);
+        }
+        table { width: 100%; border-collapse: collapse; min-width: 640px; }
+        th, td { padding: 12px 14px; text-align: left; font-size: 13.5px; border-bottom: 1px solid var(--border-color); }
+        th {
+            background: #f8fafc; color: #334155; font-weight: 600; font-size: 12.5px;
+            text-transform: uppercase; letter-spacing: 0.04em;
+        }
+        tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: #f8fafc; }
+
+        .empty { text-align: center; padding: 28px !important; color: var(--text-muted); }
+
+        .status-badge {
+            display: inline-block; padding: 4px 10px; border-radius: 999px;
+            font-size: 11.5px; font-weight: 600;
+        }
+        .normal-type { background: #e2e8f0; color: #334155; }
+        .expense-type { background: #ffedd5; color: #9a3412; }
+        .voided-type { background: #fee2e2; color: #991b1b; text-decoration: line-through; }
+        .voided-row { background: #fff1f2 !important; color: #991b1b; }
+
+        .shortage { color: var(--danger); font-weight: 700; }
+        .excess { color: var(--primary); font-weight: 700; }
+        .balanced { color: var(--success); font-weight: 700; }
+
+        .filter-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px; align-items: end;
+        }
+
+        @media (max-width: 680px) {
+            body { padding: 14px 12px 36px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .card { padding: 20px 18px; }
+        }
+
+        @media print {
+            body { background: #ffffff; padding: 0; }
+            .no-print { display: none !important; }
+            .card, .page-header, .summary-banner { box-shadow: none; break-inside: avoid; }
+        }
+    </style>
+
+</head>
+<body>
+<div class="page-wrapper narrow">
+    <header class="page-header">
+        <div class="header-left">
+            <div class="header-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+            <div>
+                <h1>Add New Purchase</h1>
+                <p>US Computers POS &bull; Stock-In &amp; GRN</p>
+            </div>
+        </div>
+        <a th:href="@{/purchases}" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Back to Purchases</a>
+    </header>
+
+    <div class="card">
+        <form th:action="@{/purchases/save}" method="post">
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label>Supplier</label>
+                    <select name="supplierId" required>
+                        <option value="">Select Supplier</option>
+                        <option th:each="supplier : ${suppliers}" th:value="${supplier.id}" th:text="${supplier.supplierName}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group full">
+                    <label>Product</label>
+                    <select name="productId" required>
+                        <option value="">Select Product</option>
+                        <option th:each="product : ${products}" th:value="${product.id}" th:text="${product.productName}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" name="quantity" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Buying Price (Per Item)</label>
+                    <input type="number" name="buyingPrice" min="0.01" step="0.01" required>
+                </div>
+
+                <div class="form-group full">
+                    <label>Supplier Invoice Number</label>
+                    <input type="text" name="invoiceNumber" placeholder="Optional invoice reference">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-success"><i class="fa-solid fa-floppy-disk"></i> Save Purchase</button>
+                <a th:href="@{/purchases}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

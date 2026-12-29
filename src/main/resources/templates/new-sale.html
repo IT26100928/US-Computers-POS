@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Sale - US Computers</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --primary-ring: rgba(37, 99, 235, 0.14);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+            --success-border: #bbf7d0;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --danger-border: #fecaca;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 8px 24px -10px rgba(15, 23, 42, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            padding: 28px 20px 48px;
+        }
+
+        .page-wrapper {
+            max-width: 1160px;
+            margin: 0 auto;
+        }
+
+        /* Top Bar */
+        .page-header {
+            background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 100%);
+            color: #ffffff;
+            padding: 22px 26px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        .page-header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .page-header p {
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            padding: 9px 14px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            transition: background-color 0.2s ease;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        /* Error Banner */
+        .error {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #991b1b;
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            padding: 13px 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Main Split Layout */
+        .pos-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 330px;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .card-title h2,
+        .card-title h3 {
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .card-title h2 i,
+        .card-title h3 i {
+            color: var(--primary);
+        }
+
+        .pill-badge {
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        /* Product Rows */
+        #product-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .product-row {
+            display: grid;
+            grid-template-columns: minmax(0, 2.4fr) 120px auto;
+            gap: 12px;
+            align-items: end;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            padding: 14px;
+            border-radius: var(--radius-md);
+        }
+
+        label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            height: 42px;
+            padding: 0 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 14px;
+            color: var(--text-main);
+            background: #ffffff;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-ring);
+        }
+
+        button {
+            font-family: inherit;
+            border: none;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 13.5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .add-button {
+            background: var(--success-bg);
+            color: #15803d;
+            border: 1px solid var(--success-border);
+            padding: 10px 16px;
+            margin-top: 14px;
+        }
+
+        .add-button:hover {
+            background: var(--success);
+            color: #ffffff;
+            border-color: var(--success);
+        }
+
+        .remove-button {
+            height: 42px;
+            padding: 0 14px;
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid var(--danger-border);
+        }
+
+        .remove-button:hover {
+            background: var(--danger);
+            color: #ffffff;
+            border-color: var(--danger);
+        }
+
+        /* Quick Sale Section */
+        .quick-sale {
+            background: linear-gradient(to bottom right, #ffffff, var(--success-bg));
+            border: 1px solid var(--success-border);
+            border-radius: var(--radius-lg);
+            padding: 22px 24px;
+            margin-bottom: 20px;
+        }
+
+        .quick-sale .card-title h3 i {
+            color: var(--success);
+        }
+
+        .quick-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px 18px;
+        }
+
+        .quick-note {
+            margin-top: 14px;
+            font-size: 12.5px;
+            color: #166534;
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid var(--success-border);
+            padding: 10px 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Checkout & Summary Sidebar */
+        .summary-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 24px;
+        }
+
+        .summary-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkout-field {
+            margin-bottom: 14px;
+        }
+
+        .summary-lines {
+            border-top: 1px dashed #cbd5e1;
+            border-bottom: 1px dashed #cbd5e1;
+            padding: 14px 0;
+            margin: 16px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 13.5px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+        }
+
+        .summary-row strong {
+            color: var(--text-main);
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 16px;
+        }
+
+        .summary-total span {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .summary-total strong {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .submit-button {
+            width: 100%;
+            height: 48px;
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 15px;
+            box-shadow: 0 8px 18px -6px rgba(37, 99, 235, 0.5);
+        }
+
+        .submit-button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 940px) {
+            .pos-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-card {
+                position: static;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 14px 12px 36px;
+            }
+
+            .product-row,
+            .quick-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .remove-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-wrapper">
+
+    <!-- Header -->
+    <header class="page-header">
+        <div class="header-left">
+            <div class="header-icon">
+                <i class="fa-solid fa-cash-register"></i>
+            </div>
+            <div>
+                <h1>Create New Sale</h1>
+                <p>US Computers POS &bull; Add registered items or process a quick sale</p>
+            </div>
+        </div>
+        <a th:href="@{/sales}" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i> Back to Sales
+        </a>
+    </header>
+
+    <!-- Error Message -->
+    <div class="error" th:if="${error}" role="alert">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span th:text="${error}"></span>
+    </div>
+
+    <form th:action="@{/sales/save}" method="post" id="saleForm">
+        <div class="pos-layout">
+
+            <!-- Left Column: Items & Quick Sale -->
+            <div>
+
+                <!-- Registered Products -->
+                <section class="card">
+                    <div class="card-title">
+                        <h2><i class="fa-solid fa-boxes-stacked"></i> Registered Products</h2>
+                        <span class="pill-badge" id="itemCountBadge">0 items</span>
+                    </div>
+
+                    <div id="product-container">
+                        <div class="product-row">
+                            <div>
+                                <label>Select Product</label>
+                                <select name="productIds" class="product-select">
+                                    <option value="">Select Product</option>
+                                    <option th:each="product : ${products}"
+                                            th:value="${product.id}"
+                                            th:attr="data-price=${product.sellingPrice}"
+                                            th:text="${product.productName + ' - Rs. ' + product.sellingPrice + ' (Stock: ' + product.stockQuantity + ')'}">
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label>Quantity</label>
+                                <input type="number"
+                                       name="quantities"
+                                       min="1"
+                                       value="1"
+                                       required>
+                            </div>
+
+                            <div>
+                                <button type="button"
+                                        class="remove-button"
+                                        onclick="removeProduct(this)">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    <span>Remove</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="add-button" onclick="addProduct()">
+                        <i class="fa-solid fa-plus"></i> Add Another Product
+                    </button>
+                </section>
+
+                <!-- Quick Sale Section -->
+                <section class="quick-sale" th:if="${canQuickSale}">
+                    <div class="card-title">
+                        <h3><i class="fa-solid fa-bolt"></i> Quick Sale - Unregistered Product</h3>
+                        <span class="pill-badge" style="background:#dcfce7; color:#15803d;">Optional</span>
+                    </div>
+
+                    <p class="quick-desc">
+                        Use this section when the product is not registered in the inventory.
+                    </p>
+
+                    <div class="quick-grid">
+                        <div>
+                            <label>Item Name</label>
+                            <input type="text"
+                                   name="quickItemName"
+                                   maxlength="200"
+                                   placeholder="Enter item name">
+                        </div>
+
+                        <div>
+                            <label>Quantity</label>
+                            <input type="number"
+                                   name="quickItemQuantity"
+                                   min="1"
+                                   placeholder="Enter quantity">
+                        </div>
+
+                        <div>
+                            <label>Buying Price (Rs.)</label>
+                            <input type="number"
+                                   name="quickItemBuyingPrice"
+                                   min="0"
+                                   step="0.01"
+                                   placeholder="Enter buying price">
+                        </div>
+
+                        <div>
+                            <label>Selling Price (Rs.)</label>
+                            <input type="number"
+                                   name="quickItemSellingPrice"
+                                   min="0.01"
+                                   step="0.01"
+                                   placeholder="Enter selling price">
+                        </div>
+
+                        <div>
+                            <label>Warranty</label>
+                            <input type="text"
+                                   name="quickItemWarranty"
+                                   maxlength="100"
+                                   placeholder="Example: 6 Months">
+                        </div>
+                    </div>
+
+                    <div class="quick-note">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span><strong>Note:</strong> Quick Sale items will not change registered product stock.</span>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- Right Column: Checkout & Live Estimate -->
+            <aside class="summary-card">
+                <h3><i class="fa-solid fa-receipt"></i> Checkout Summary</h3>
+
+                <div class="checkout-field">
+                    <label for="discountInput">Discount (Rs.)</label>
+                    <input type="number"
+                           id="discountInput"
+                           name="discount"
+                           min="0"
+                           step="0.01"
+                           value="0"
+                           required>
+                </div>
+
+                <div class="checkout-field">
+                    <label for="paymentMethodSelect">Payment Method</label>
+                    <select id="paymentMethodSelect" name="paymentMethod" required>
+                        <option value="">Select Payment Method</option>
+                        <option value="CASH">Cash</option>
+                        <option value="CARD">Card</option>
+                    </select>
+                </div>
+
+                <div class="summary-lines">
+                    <div class="summary-row">
+                        <span>Registered Subtotal</span>
+                        <strong id="subtotalDisplay">Rs. 0.00</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Quick Sale Est.</span>
+                        <strong id="quickTotalDisplay">Rs. 0.00</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Discount</span>
+                        <strong id="discountDisplay" style="color: var(--danger);">- Rs. 0.00</strong>
+                    </div>
+                </div>
+
+                <div class="summary-total">
+                    <span>Estimated Total</span>
+                    <strong id="grandTotalDisplay">Rs. 0.00</strong>
+                </div>
+
+                <button type="submit" class="submit-button">
+                    <i class="fa-solid fa-check-circle"></i>
+                    <span>Complete Sale</span>
+                </button>
+            </aside>
+
+        </div>
+    </form>
+
+</div>
+
+<script>
+    function formatRs(value) {
+        return "Rs. " + Number(value || 0).toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    function recalculateSummary() {
+        const rows = document.querySelectorAll(".product-row");
+        let registeredSubtotal = 0;
+        let selectedItems = 0;
+
+        rows.forEach(function (row) {
+            const select = row.querySelector(".product-select");
+            const qtyInput = row.querySelector('input[name="quantities"]');
+            const selectedOption = select.options[select.selectedIndex];
+
+            if (select.value && selectedOption) {
+                const price = parseFloat(selectedOption.getAttribute("data-price")) || 0;
+                const qty = parseInt(qtyInput.value, 10) || 0;
+                registeredSubtotal += price * qty;
+                selectedItems += 1;
+            }
+        });
+
+        const quickQty = parseFloat(document.querySelector('input[name="quickItemQuantity"]')?.value) || 0;
+        const quickPrice = parseFloat(document.querySelector('input[name="quickItemSellingPrice"]')?.value) || 0;
+        const quickSubtotal = quickQty > 0 && quickPrice > 0 ? quickQty * quickPrice : 0;
+
+        const discount = parseFloat(document.getElementById("discountInput").value) || 0;
+        const grandTotal = Math.max(0, registeredSubtotal + quickSubtotal - discount);
+
+        document.getElementById("itemCountBadge").textContent =
+            selectedItems + (selectedItems === 1 ? " item" : " items");
+        document.getElementById("subtotalDisplay").textContent = formatRs(registeredSubtotal);
+        document.getElementById("quickTotalDisplay").textContent = formatRs(quickSubtotal);
+        document.getElementById("discountDisplay").textContent = "- " + formatRs(discount);
+        document.getElementById("grandTotalDisplay").textContent = formatRs(grandTotal);
+    }
+
+    function addProduct() {
+        const container = document.getElementById("product-container");
+        const firstRow = container.querySelector(".product-row");
+        const newRow = firstRow.cloneNode(true);
+
+        newRow.querySelector("select").value = "";
+        newRow.querySelector("input").value = "1";
+
+        container.appendChild(newRow);
+        recalculateSummary();
+    }
+
+    function removeProduct(button) {
+        const container = document.getElementById("product-container");
+        const rows = container.querySelectorAll(".product-row");
+
+        if (rows.length === 1) {
+            rows[0].querySelector("select").value = "";
+            rows[0].querySelector("input").value = "1";
+            recalculateSummary();
+            return;
+        }
+
+        button.closest(".product-row").remove();
+        recalculateSummary();
+    }
+
+    // Prevent selecting the same registered product twice
+    document.getElementById("product-container")
+        .addEventListener("change", function (event) {
+            if (!event.target.classList.contains("product-select")) {
+                recalculateSummary();
+                return;
+            }
+
+            const selectedValue = event.target.value;
+            if (!selectedValue) {
+                recalculateSummary();
+                return;
+            }
+
+            const selects = document.querySelectorAll(".product-select");
+            let count = 0;
+
+            selects.forEach(function (select) {
+                if (select.value === selectedValue) {
+                    count++;
+                }
+            });
+
+            if (count > 1) {
+                alert("This product has already been added!");
+                event.target.value = "";
+            }
+
+            recalculateSummary();
+        });
+
+    document.getElementById("saleForm").addEventListener("input", recalculateSummary);
+
+    // Ignore empty registered-product rows.
+    // This allows a Quick Sale without selecting a registered product.
+    document.getElementById("saleForm")
+        .addEventListener("submit", function () {
+            const rows = document.querySelectorAll(".product-row");
+
+            rows.forEach(function (row) {
+                const productSelect = row.querySelector(".product-select");
+                const quantityInput = row.querySelector('input[name="quantities"]');
+
+                if (!productSelect.value) {
+                    productSelect.disabled = true;
+                    quantityInput.disabled = true;
+                }
+            });
+        });
+
+    recalculateSummary();
+</script>
+
+</body>
+</html>

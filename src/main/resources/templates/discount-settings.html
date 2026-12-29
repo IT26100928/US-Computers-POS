@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discount Settings - US Computers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-surface: #ffffff;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-ring: rgba(37, 99, 235, 0.14);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success-bg: #f0fdf4;
+            --success-border: #bbf7d0;
+            --danger-bg: #fef2f2;
+            --danger-border: #fecaca;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-md: 0 8px 24px -10px rgba(15, 23, 42, 0.12);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-body); color: var(--text-main); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+        .page-wrapper { width: 100%; max-width: 480px; }
+        .page-header { background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 100%); color: #fff; padding: 22px 24px; border-radius: var(--radius-lg) var(--radius-lg) 0 0; display: flex; align-items: center; gap: 14px; }
+        .header-icon { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .page-header h1 { font-size: 19px; font-weight: 700; }
+        .page-header p { font-size: 12.5px; color: #cbd5e1; margin-top: 2px; }
+        .card { background: var(--bg-surface); border: 1px solid var(--border-color); border-top: none; border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding: 26px 24px; box-shadow: var(--shadow-md); }
+        .alert { display: flex; align-items: center; gap: 9px; padding: 12px 14px; border-radius: var(--radius-md); margin-bottom: 18px; font-size: 13.5px; font-weight: 500; }
+        .alert-success { color: #166534; background: var(--success-bg); border: 1px solid var(--success-border); }
+        .alert-error { color: #991b1b; background: var(--danger-bg); border: 1px solid var(--danger-border); }
+        label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 8px; }
+        input { width: 100%; height: 44px; padding: 0 14px; border: 1px solid #cbd5e1; border-radius: 9px; font-family: inherit; font-size: 15px; color: var(--text-main); margin-bottom: 18px; outline: none; }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
+        .btn-primary { width: 100%; height: 46px; background: var(--primary); color: #fff; border: none; border-radius: 9px; font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .back-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; color: var(--primary); text-decoration: none; font-size: 13.5px; font-weight: 600; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="page-wrapper">
+    <header class="page-header">
+        <div class="header-icon"><i class="fa-solid fa-percent"></i></div>
+        <div>
+            <h1>Discount Settings</h1>
+            <p>US Computers POS &bull; Configure maximum allowed discount</p>
+        </div>
+    </header>
+    <main class="card">
+        <div class="alert alert-success" th:if="${success}" role="status"><i class="fa-solid fa-circle-check"></i><span th:text="${success}"></span></div>
+        <div class="alert alert-error" th:if="${error}" role="alert"><i class="fa-solid fa-circle-exclamation"></i><span th:text="${error}"></span></div>
+        <form th:action="@{/discount-settings/save}" method="post">
+            <label for="maximumDiscount">Maximum Discount (%)</label>
+            <input type="number" id="maximumDiscount" name="maximumDiscount" min="0" max="100" step="0.01" th:value="${setting.maximumDiscount}" required>
+            <button type="submit" class="btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
+        </form>
+        <a th:href="@{/dashboard}" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+    </main>
+</div>
+</body>
+</html>

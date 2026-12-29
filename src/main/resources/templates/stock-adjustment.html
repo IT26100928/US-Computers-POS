@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Adjustment - US Computers</title>
+
+    <!-- Modern Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --radius-lg: 14px;
+            --radius-md: 8px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.06), 0 2px 4px -2px rgb(0 0 0 / 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 32px 20px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        /* Header Section */
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .title-group h2 {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 4px 0;
+            letter-spacing: -0.02em;
+        }
+
+        .title-group p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            font-family: inherit;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            transition: all 0.18s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: #ffffff;
+            color: var(--text-main);
+            border-color: var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        /* Alert Messages */
+        .alert {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+        }
+
+        .alert-success {
+            background-color: #ecfdf5;
+            color: #065f46;
+            border-color: #a7f3d0;
+        }
+
+        .alert-error {
+            background-color: #fef2f2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+
+        /* Main Card */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .card-body {
+            padding: 28px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .required-star {
+            color: #ef4444;
+            margin-left: 2px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 11px 14px 11px 40px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+        }
+
+        .form-control:focus {
+            background-color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .field-note {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 7px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Live Stock Preview Box */
+        .stock-preview {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 14px 18px;
+            margin-bottom: 22px;
+            border-radius: var(--radius-md);
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+        }
+
+        .stock-preview.visible {
+            display: flex;
+        }
+
+        .stock-preview.warning {
+            background-color: #fef2f2;
+            border-color: #fecaca;
+        }
+
+        .stock-stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stock-stat-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        .stock-stat-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .stock-arrow {
+            color: var(--text-muted);
+        }
+
+        .stock-badge {
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .stock-badge.add {
+            background-color: #ecfdf5;
+            color: #059669;
+            border: 1px solid #a7f3d0;
+        }
+
+        .stock-badge.remove {
+            background-color: #fffbeb;
+            color: #d97706;
+            border: 1px solid #fde68a;
+        }
+
+        .stock-badge.negative {
+            background-color: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fca5a5;
+        }
+
+        /* Quick Reason Chips */
+        .quick-reasons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .reason-chip {
+            padding: 5px 11px;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            background-color: #f1f5f9;
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .reason-chip:hover {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            border-color: #bfdbfe;
+        }
+
+        /* Card Footer */
+        .card-footer {
+            padding: 18px 28px;
+            background-color: #f8fafc;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 16px 12px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .card-body {
+                padding: 20px 16px;
+            }
+
+            .card-footer {
+                padding: 16px;
+                flex-direction: column-reverse;
+            }
+
+            .card-footer .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="title-group">
+            <h2>Stock Adjustment</h2>
+            <p>US Computers • Update product inventory quantities safely</p>
+        </div>
+
+        <div class="header-actions">
+            <a th:href="@{/stock/history}" class="btn btn-secondary">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Stock History
+            </a>
+
+            <a th:href="@{/products}" class="btn btn-secondary">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                Back to Products
+            </a>
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    <div class="alert alert-success" th:if="${success}">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span th:text="${success}"></span>
+    </div>
+
+    <!-- Error Message -->
+    <div class="alert alert-error" th:if="${error}">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span th:text="${error}"></span>
+    </div>
+
+    <!-- Main Form Card -->
+    <div class="card">
+        <form th:action="@{/stock/adjust}" method="post">
+
+            <div class="card-body">
+
+                <!-- Select Product -->
+                <div class="form-group">
+                    <label class="form-label" for="productId">
+                        Select Product <span class="required-star">*</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <svg class="input-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                        </svg>
+                        <select id="productId"
+                                name="productId"
+                                class="form-control"
+                                required>
+                            <option value="">Select Product</option>
+                            <option th:each="product : ${products}"
+                                    th:value="${product.id}"
+                                    th:attr="data-stock=${product.stockQuantity}"
+                                    th:text="${product.productName + ' (' + product.productCode + ') - Current Stock: ' + product.stockQuantity}">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Adjustment Type & Quantity -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="adjustmentType">
+                            Adjustment Type <span class="required-star">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                            </svg>
+                            <select id="adjustmentType"
+                                    name="adjustmentType"
+                                    class="form-control"
+                                    required>
+                                <option value="ADD">Add Stock (+)</option>
+                                <option value="REMOVE">Remove Stock (-)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="quantity">
+                            Adjustment Quantity <span class="required-star">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
+                            </svg>
+                            <input type="number"
+                                   id="quantity"
+                                   name="quantity"
+                                   class="form-control"
+                                   min="1"
+                                   step="1"
+                                   placeholder="Enter quantity"
+                                   required>
+                        </div>
+                        <p class="field-note">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            Must be &gt; 0. Stock cannot become negative.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Live Stock Calculation Preview -->
+                <div class="stock-preview" id="stockPreview">
+                    <div class="stock-stat">
+                        <span class="stock-stat-label">Current Stock</span>
+                        <span class="stock-stat-value" id="currentStockVal">0</span>
+                    </div>
+
+                    <svg class="stock-arrow" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+
+                    <div class="stock-stat">
+                        <span class="stock-stat-label">Projected New Stock</span>
+                        <span class="stock-badge" id="newStockBadge">0</span>
+                    </div>
+                </div>
+
+                <!-- Adjustment Reason -->
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="reason">
+                        Adjustment Reason <span class="required-star">*</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <svg class="input-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                        </svg>
+                        <input type="text"
+                               id="reason"
+                               name="reason"
+                               class="form-control"
+                               maxlength="255"
+                               placeholder="Example: New stock received"
+                               required>
+                    </div>
+
+                    <!-- Quick Reason Chips -->
+                    <div class="quick-reasons">
+                        <button type="button" class="reason-chip" onclick="setReason('New stock received')">New stock received</button>
+                        <button type="button" class="reason-chip" onclick="setReason('Damaged / Defective')">Damaged / Defective</button>
+                        <button type="button" class="reason-chip" onclick="setReason('Stock count correction')">Stock count correction</button>
+                        <button type="button" class="reason-chip" onclick="setReason('Customer return')">Customer return</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Form Footer -->
+            <div class="card-footer">
+                <a th:href="@{/products}" class="btn btn-secondary">Cancel</a>
+                <button type="submit"
+                        class="btn btn-primary"
+                        onclick="return confirm('Are you sure you want to adjust this product stock?')">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Adjust Stock
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+<!-- Live Stock Preview & Quick Reason Helpers -->
+<script>
+    const productSelect = document.getElementById('productId');
+    const typeSelect = document.getElementById('adjustmentType');
+    const qtyInput = document.getElementById('quantity');
+    const stockPreview = document.getElementById('stockPreview');
+    const currentStockVal = document.getElementById('currentStockVal');
+    const newStockBadge = document.getElementById('newStockBadge');
+
+    function updateStockPreview() {
+        const selectedOption = productSelect.options[productSelect.selectedIndex];
+        const rawStock = selectedOption ? selectedOption.getAttribute('data-stock') : null;
+
+        if (!rawStock && rawStock !== '0') {
+            stockPreview.classList.remove('visible', 'warning');
+            return;
+        }
+
+        const currentStock = parseInt(rawStock, 10) || 0;
+        const qty = parseInt(qtyInput.value, 10) || 0;
+        const type = typeSelect.value;
+        const newStock = type === 'ADD' ? currentStock + qty : currentStock - qty;
+
+        currentStockVal.textContent = currentStock;
+        stockPreview.classList.add('visible');
+        stockPreview.classList.remove('warning');
+        newStockBadge.classList.remove('add', 'remove', 'negative');
+
+        if (newStock < 0) {
+            stockPreview.classList.add('warning');
+            newStockBadge.classList.add('negative');
+            newStockBadge.textContent = newStock + ' (Invalid: Negative Stock)';
+        } else if (type === 'ADD') {
+            newStockBadge.classList.add('add');
+            newStockBadge.textContent = newStock + (qty > 0 ? ' (+' + qty + ')' : '');
+        } else {
+            newStockBadge.classList.add('remove');
+            newStockBadge.textContent = newStock + (qty > 0 ? ' (-' + qty + ')' : '');
+        }
+    }
+
+    function setReason(text) {
+        const reasonInput = document.getElementById('reason');
+        reasonInput.value = text;
+        reasonInput.focus();
+    }
+
+    productSelect.addEventListener('change', updateStockPreview);
+    typeSelect.addEventListener('change', updateStockPreview);
+    qtyInput.addEventListener('input', updateStockPreview);
+</script>
+
+</body>
+</html>

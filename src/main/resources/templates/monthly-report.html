@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Sales Report - US Computers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --primary-ring: rgba(37, 99, 235, 0.14);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 8px 24px -10px rgba(15, 23, 42, 0.12);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-body); color: var(--text-main); padding: 28px 20px 48px; }
+        .page-wrapper { max-width: 1320px; margin: 0 auto; }
+        .page-header { background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 100%); color: #fff; padding: 22px 26px; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; box-shadow: var(--shadow-md); }
+        .header-left { display: flex; align-items: center; gap: 14px; }
+        .header-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center; font-size: 19px; }
+        .page-header h1 { font-size: 20px; font-weight: 700; }
+        .page-header p { font-size: 13px; color: #cbd5e1; margin-top: 2px; }
+        .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-header { display: inline-flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-size: 13.5px; font-weight: 600; padding: 9px 14px; border-radius: 9px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18); cursor: pointer; font-family: inherit; }
+        .btn-header:hover { background: rgba(255,255,255,0.22); }
+        .card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px 24px; box-shadow: var(--shadow-sm); margin-bottom: 20px; }
+        .section-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 9px; margin-bottom: 16px; }
+        .section-title i { color: var(--primary); }
+        .filter-bar { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+        .field { display: flex; flex-direction: column; gap: 6px; min-width: 140px; }
+        label { font-size: 12.5px; font-weight: 600; color: #334155; }
+        input { height: 42px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 9px; font-family: inherit; font-size: 14px; background: #fff; outline: none; }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
+        .btn { height: 42px; padding: 0 18px; border: none; border-radius: 9px; font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+        .stat-card { background: var(--bg-subtle); border: 1px solid var(--border-color); border-left: 4px solid #334155; padding: 16px 18px; border-radius: var(--radius-md); }
+        .stat-card h4 { font-size: 12.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
+        .stat-card p { font-size: 20px; font-weight: 700; color: var(--text-main); overflow-wrap: anywhere; }
+        .stat-payment { border-left-color: var(--primary); background: var(--primary-light); }
+        .stat-payment p { color: #1e3a8a; }
+        .stat-profit { border-left-color: var(--success); background: var(--success-bg); }
+        .stat-profit p { color: #166534; }
+        .stat-loss { border-left-color: var(--danger); background: var(--danger-bg); }
+        .stat-loss p { color: #991b1b; }
+        .table-wrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+        table { width: 100%; border-collapse: collapse; min-width: 720px; }
+        th, td { padding: 12px 14px; text-align: left; font-size: 13.5px; border-bottom: 1px solid var(--border-color); }
+        th { background: var(--bg-subtle); color: #475569; font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.03em; }
+        tbody tr:last-child td { border-bottom: none; }
+        .badge { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--primary-light); color: var(--primary); }
+        .empty { text-align: center; padding: 28px; color: var(--text-muted); }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .no-print { display: none !important; }
+            .page-header { background: #0f172a !important; box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+            .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+            .stat-card { break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+            table { min-width: 0; font-size: 11px; }
+            th, td { padding: 7px 8px; }
+        }
+    </style>
+</head>
+<body>
+<div class="page-wrapper">
+    <header class="page-header">
+        <div class="header-left">
+            <div class="header-icon"><i class="fa-solid fa-calendar-days"></i></div>
+            <div>
+                <h1>Monthly Sales Report</h1>
+                <p>US Computers POS &bull; Period: <strong th:text="${selectedYear}"></strong>-<strong th:text="${selectedMonth}"></strong></p>
+            </div>
+        </div>
+        <div class="header-actions no-print">
+            <a class="btn-header" th:href="@{/reports/daily}"><i class="fa-solid fa-chart-line"></i> Daily Report</a>
+            <button type="button" class="btn-header" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Report</button>
+            <a class="btn-header" th:href="@{/dashboard}"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+        </div>
+    </header>
+
+    <section class="card no-print">
+        <form class="filter-bar" method="get" th:action="@{/reports/monthly}">
+            <div class="field">
+                <label for="year">Year</label>
+                <input type="number" id="year" name="year" min="2000" max="2100" th:value="${selectedYear}" required>
+            </div>
+            <div class="field">
+                <label for="month">Month</label>
+                <input type="number" id="month" name="month" min="1" max="12" th:value="${selectedMonth}" required>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Generate Report</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title"><i class="fa-solid fa-coins"></i> Financial Summary</h2>
+        <div class="summary-grid">
+            <div class="stat-card"><h4>Total Bills</h4><p th:text="${totalBills}">0</p></div>
+            <div class="stat-card"><h4>Sales After Discounts (Before Returns)</h4><p>Rs. <span th:text="${#numbers.formatDecimal(summary.totalSales, 1, 2)}">0.00</span></p></div>
+            <div class="stat-card"><h4>Total Discounts</h4><p>Rs. <span th:text="${#numbers.formatDecimal(summary.totalDiscounts, 1, 2)}">0.00</span></p></div>
+            <div class="stat-card"><h4>Total Refunds</h4><p>Rs. <span th:text="${#numbers.formatDecimal(summary.totalRefunds, 1, 2)}">0.00</span></p></div>
+            <div class="stat-card"><h4>Net Sales</h4><p>Rs. <span th:text="${#numbers.formatDecimal(summary.netSales, 1, 2)}">0.00</span></p></div>
+            <div class="stat-card"><h4>Total Product Cost</h4><p>Rs. <span th:text="${#numbers.formatDecimal(summary.totalCost, 1, 2)}">0.00</span></p></div>
+            <div class="stat-card"><h4>Net Product Cost</h4><p>Rs. <span th:text="${#numbers.formatDecimal(summary.netCost, 1, 2)}">0.00</span></p></div>
+            <div class="stat-card" th:classappend="${summary.grossProfit >= 0} ? ' stat-profit' : ' stat-loss'"><h4>Gross Profit</h4><p>Rs. <span th:text="${#numbers.formatDecimal(summary.grossProfit, 1, 2)}">0.00</span></p></div>
+            <div class="stat-card"><h4>Total Expenses</h4><p>Rs. <span th:text="${#numbers.formatDecimal(summary.totalExpenses, 1, 2)}">0.00</span></p></div>
+            <div class="stat-card" th:classappend="${summary.netProfit >= 0} ? ' stat-profit' : ' stat-loss'"><h4>Net Profit (Before Tax &amp; Other Costs)</h4><p>Rs. <span th:text="${#numbers.formatDecimal(summary.netProfit, 1, 2)}">0.00</span></p></div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title"><i class="fa-solid fa-credit-card"></i> Payment Method Summary</h2>
+        <div class="summary-grid">
+            <div class="stat-card stat-payment"><h4>Cash Sales</h4><p>Rs. <span th:text="${#numbers.formatDecimal(summary.cashSales, 1, 2)}">0.00</span></p></div>
+            <div class="stat-card stat-payment"><h4>Card Sales</h4><p>Rs. <span th:text="${#numbers.formatDecimal(summary.cardSales, 1, 2)}">0.00</span></p></div>
+            <div class="stat-card stat-payment"><h4>Other Payments</h4><p>Rs. <span th:text="${#numbers.formatDecimal(summary.otherPayments, 1, 2)}">0.00</span></p></div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title"><i class="fa-solid fa-receipt"></i> Monthly Sales Details</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Bill Number</th><th>Subtotal</th><th>Discount</th><th>Total</th><th>Payment Method</th><th>Date</th></tr></thead>
+                <tbody>
+                <tr th:each="sale : ${sales}">
+                    <td><strong th:text="${sale.billNumber}"></strong></td>
+                    <td th:text="${#numbers.formatDecimal(sale.subtotal, 1, 2)}"></td>
+                    <td th:text="${#numbers.formatDecimal(sale.discount, 1, 2)}"></td>
+                    <td><strong th:text="${#numbers.formatDecimal(sale.totalAmount, 1, 2)}"></strong></td>
+                    <td><span class="badge" th:text="${sale.paymentMethod}"></span></td>
+                    <td th:text="${#temporals.format(sale.saleDate, 'yyyy-MM-dd HH:mm')}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(sales)}"><td colspan="6" class="empty">No sales found for this month.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title"><i class="fa-solid fa-rotate-left"></i> Monthly Sales Returns</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Return ID</th><th>Bill Number</th><th>Product</th><th>Returned Qty</th><th>Refund Amount</th><th>Reason</th><th>Return Date</th></tr></thead>
+                <tbody>
+                <tr th:each="item : ${returns}">
+                    <td th:text="${item.id}"></td>
+                    <td th:text="${item.sale.billNumber}"></td>
+                    <td th:text="${item.saleItem.displayProductName}"></td>
+                    <td th:text="${item.quantity}"></td>
+                    <td th:text="${#numbers.formatDecimal(item.refundAmount, 1, 2)}"></td>
+                    <td th:text="${item.reason}"></td>
+                    <td th:text="${#temporals.format(item.returnDate, 'yyyy-MM-dd HH:mm')}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(returns)}"><td colspan="7" class="empty">No returns found for this month.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title"><i class="fa-solid fa-wallet"></i> Monthly Expense Details</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Expense ID</th><th>Category</th><th>Description</th><th>Amount (Rs.)</th><th>Payment Method</th><th>Expense Date</th><th>Recorded By</th></tr></thead>
+                <tbody>
+                <tr th:each="expense : ${expenses}">
+                    <td th:text="${expense.id}"></td>
+                    <td><span class="badge" th:text="${expense.category}"></span></td>
+                    <td th:text="${expense.description}"></td>
+                    <td th:text="${#numbers.formatDecimal(expense.amount, 1, 2)}"></td>
+                    <td th:text="${expense.paymentMethod}"></td>
+                    <td th:text="${#temporals.format(expense.expenseDate, 'yyyy-MM-dd HH:mm')}"></td>
+                    <td th:text="${expense.recordedBy}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(expenses)}"><td colspan="7" class="empty">No expenses found for this month.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title"><i class="fa-solid fa-chart-pie"></i> Monthly Expenses by Category</h2>
+        <div class="table-wrap">
+            <table style="min-width: 360px;">
+                <thead><tr><th>Expense Category</th><th>Total Amount (Rs.)</th></tr></thead>
+                <tbody>
+                <tr th:each="entry : ${expenseCategorySummary}">
+                    <td><span class="badge" th:text="${entry.key}"></span></td>
+                    <td><strong th:text="${#numbers.formatDecimal(entry.value, 1, 2)}"></strong></td>
+                </tr>
+                <tr th:if="${#maps.isEmpty(expenseCategorySummary)}"><td colspan="2" class="empty">No expenses recorded for this month.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+</body>
+</html>

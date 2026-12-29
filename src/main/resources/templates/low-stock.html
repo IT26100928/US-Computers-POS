@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Low Stock Alerts - US Computers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --danger-border: #fecaca;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+            --success-border: #bbf7d0;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 8px 24px -10px rgba(15, 23, 42, 0.12);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-body); color: var(--text-main); padding: 28px 20px 48px; }
+        .page-wrapper { max-width: 1160px; margin: 0 auto; }
+        .page-header { background: linear-gradient(120deg, #7f1d1d 0%, #dc2626 100%); color: #fff; padding: 22px 26px; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; box-shadow: var(--shadow-md); }
+        .header-left { display: flex; align-items: center; gap: 14px; }
+        .header-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; font-size: 19px; }
+        .page-header h1 { font-size: 20px; font-weight: 700; }
+        .page-header p { font-size: 13px; color: #fee2e2; margin-top: 2px; }
+        .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-header { display: inline-flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-size: 13.5px; font-weight: 600; padding: 9px 14px; border-radius: 9px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.2); }
+        .btn-header:hover { background: rgba(255,255,255,0.24); }
+        .card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px 24px; box-shadow: var(--shadow-sm); }
+        .empty-ok { text-align: center; padding: 40px 20px; background: var(--success-bg); border: 1px solid var(--success-border); border-radius: var(--radius-md); color: #166534; }
+        .empty-ok i { font-size: 32px; margin-bottom: 10px; }
+        .empty-ok h3 { font-size: 18px; margin-bottom: 4px; }
+        .table-wrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+        table { width: 100%; border-collapse: collapse; min-width: 720px; }
+        th, td { padding: 12px 14px; text-align: left; font-size: 13.5px; border-bottom: 1px solid var(--border-color); }
+        th { background: var(--bg-subtle); color: #475569; font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.03em; }
+        tbody tr:last-child td { border-bottom: none; }
+        .low-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--danger); background: var(--danger-bg); border: 1px solid var(--danger-border); }
+        .low-qty { color: var(--danger); font-weight: 700; }
+    </style>
+</head>
+<body>
+<div class="page-wrapper">
+    <header class="page-header">
+        <div class="header-left">
+            <div class="header-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div>
+                <h1>Low Stock Alerts</h1>
+                <p>US Computers POS &bull; Products that need stock replenishment</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <a th:href="@{/products}" class="btn-header"><i class="fa-solid fa-boxes-stacked"></i> All Products</a>
+            <a th:href="@{/dashboard}" class="btn-header"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+        </div>
+    </header>
+
+    <section class="card">
+        <div th:if="${#lists.isEmpty(products)}" class="empty-ok">
+            <i class="fa-solid fa-circle-check"></i>
+            <h3>All Stock Levels Are Normal!</h3>
+            <p>There are currently no low-stock products.</p>
+        </div>
+        <div th:unless="${#lists.isEmpty(products)}" class="table-wrap">
+            <table>
+                <thead><tr><th>Product Code</th><th>Product Name</th><th>Category</th><th>Current Stock</th><th>Minimum Stock</th><th>Status</th></tr></thead>
+                <tbody>
+                <tr th:each="product : ${products}">
+                    <td><strong th:text="${product.productCode}"></strong></td>
+                    <td th:text="${product.productName}"></td>
+                    <td th:text="${product.category}"></td>
+                    <td class="low-qty" th:text="${product.stockQuantity}"></td>
+                    <td th:text="${product.minimumStock}"></td>
+                    <td><span class="low-badge"><i class="fa-solid fa-circle-exclamation"></i> LOW STOCK</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+</body>
+</html>

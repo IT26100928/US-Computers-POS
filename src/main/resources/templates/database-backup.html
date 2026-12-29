@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Backup - US Computers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --primary: #2563eb;
+            --primary-light: #eff6ff;
+            --primary-ring: rgba(37, 99, 235, 0.14);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+            --success-border: #bbf7d0;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --danger-border: #fecaca;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 8px 24px -10px rgba(15, 23, 42, 0.12);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-body); color: var(--text-main); padding: 28px 20px 48px; }
+        .page-wrapper { max-width: 920px; margin: 0 auto; }
+        .page-header { background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 100%); color: #fff; padding: 22px 26px; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; box-shadow: var(--shadow-md); }
+        .header-left { display: flex; align-items: center; gap: 14px; }
+        .header-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center; font-size: 19px; }
+        .page-header h1 { font-size: 20px; font-weight: 700; }
+        .page-header p { font-size: 13px; color: #cbd5e1; margin-top: 2px; }
+        .back-link { display: inline-flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-size: 13.5px; font-weight: 600; padding: 9px 14px; border-radius: 9px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18); }
+        .back-link:hover { background: rgba(255,255,255,0.22); }
+        .alert { display: flex; align-items: center; gap: 10px; padding: 13px 16px; border-radius: var(--radius-md); margin-bottom: 18px; font-size: 14px; font-weight: 500; }
+        .alert-success { color: #166534; background: var(--success-bg); border: 1px solid var(--success-border); }
+        .alert-error { color: #991b1b; background: var(--danger-bg); border: 1px solid var(--danger-border); }
+        .card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm); margin-bottom: 20px; }
+        .card h2 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
+        .card h2 i { color: var(--primary); }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; background: var(--primary-light); border: 1px solid #bfdbfe; padding: 16px; border-radius: var(--radius-md); }
+        .info-grid small { color: var(--text-muted); font-size: 12px; font-weight: 600; display: block; margin-bottom: 4px; }
+        .info-grid strong { font-size: 14px; color: #1e3a8a; overflow-wrap: anywhere; }
+        .warning-box { background: var(--danger-bg); border: 1px solid var(--danger-border); color: #991b1b; padding: 16px; border-radius: var(--radius-md); margin-bottom: 18px; font-size: 13.5px; line-height: 1.55; }
+        .warning-box strong { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 14px; }
+        .warning-box ul { padding-left: 20px; }
+        .backup-list { background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; }
+        .backup-item { padding: 13px 16px; border-bottom: 1px solid var(--border-color); overflow-wrap: anywhere; }
+        .backup-item:last-child { border-bottom: none; }
+        .backup-item strong { font-size: 13.5px; color: var(--text-main); }
+        .note { color: var(--text-muted); font-size: 12.5px; margin-top: 6px; line-height: 1.45; }
+        label { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+        input, select { width: 100%; height: 42px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 9px; font-family: inherit; font-size: 14px; margin-bottom: 16px; background: #fff; outline: none; }
+        input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
+        .btn { height: 44px; padding: 0 20px; border: none; border-radius: 9px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; color: #fff; transition: all 0.2s; }
+        .btn-success { background: var(--success); }
+        .btn-success:hover { background: #15803d; }
+        .btn-danger { background: var(--danger); }
+        .btn-danger:hover { background: #b91c1c; }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+<div class="page-wrapper">
+    <header class="page-header">
+        <div class="header-left">
+            <div class="header-icon"><i class="fa-solid fa-database"></i></div>
+            <div>
+                <h1>Database Backup</h1>
+                <p>US Computers POS &bull; Database Management &amp; Recovery</p>
+            </div>
+        </div>
+        <a th:href="@{/dashboard}" class="back-link"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+    </header>
+
+    <div class="alert alert-success" th:if="${success}" role="status"><i class="fa-solid fa-circle-check"></i><span th:text="${success}"></span></div>
+    <div class="alert alert-error" th:if="${error}" role="alert"><i class="fa-solid fa-circle-exclamation"></i><span th:text="${error}"></span></div>
+
+    <section class="card">
+        <h2><i class="fa-solid fa-circle-info"></i> Database Information</h2>
+        <div class="info-grid">
+            <div><small>Database Name</small><strong>us_computers_pos</strong></div>
+            <div><small>Backup Location</small><strong>C:\USComputersBackups</strong></div>
+            <div><small>Integrity Check</small><strong>SQL Export + SHA-256 Checksum</strong></div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2><i class="fa-solid fa-cloud-arrow-up" style="color: var(--success);"></i> Create Database Backup</h2>
+        <p class="note" style="margin-bottom: 16px;">Create a fresh backup of the current US Computers POS database.</p>
+        <form th:action="@{/database-backup/create}" method="post" onsubmit="return confirm('Create a new database backup?');">
+            <button type="submit" class="btn btn-success"><i class="fa-solid fa-plus-circle"></i> Create Backup Now</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2><i class="fa-solid fa-folder-open"></i> Available Database Backups</h2>
+        <div class="backup-list">
+            <div th:each="backup : ${backups}" class="backup-item">
+                <strong th:text="${backup}"></strong>
+                <p class="note">SHA-256 checksum verification is required before restoration.</p>
+            </div>
+            <p th:if="${#lists.isEmpty(backups)}" style="padding: 18px; color: var(--text-muted); text-align: center;">No database backups found.</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2><i class="fa-solid fa-triangle-exclamation" style="color: var(--danger);"></i> Restore Database Backup</h2>
+        <div class="warning-box">
+            <strong><i class="fa-solid fa-shield-halved"></i> WARNING: Database restoration replaces existing data.</strong>
+            <ul>
+                <li>Before restoration, the system creates a safety backup of the current database.</li>
+                <li>The selected SQL backup must pass SHA-256 checksum verification.</li>
+                <li>Only restore a backup you trust.</li>
+            </ul>
+        </div>
+        <form th:action="@{/database-backup/restore}" method="post" onsubmit="return confirmRestore();">
+            <label for="backupFile">Select Backup File</label>
+            <select id="backupFile" name="backupFile" required>
+                <option value="">Select a database backup</option>
+                <option th:each="backup : ${backups}" th:value="${backup}" th:text="${backup}"></option>
+            </select>
+            <label for="confirmation">Type RESTORE to confirm</label>
+            <input type="text" id="confirmation" name="confirmation" placeholder="Type RESTORE" autocomplete="off" required>
+            <button type="submit" class="btn btn-danger" th:disabled="${#lists.isEmpty(backups)}"><i class="fa-solid fa-rotate-left"></i> Restore Selected Backup</button>
+        </form>
+        <p class="note" style="margin-top: 12px;">Do not perform restoration on your live database until the recovery process has been tested on a separate database.</p>
+    </section>
+</div>
+<script>
+    function confirmRestore() {
+        const filename = document.getElementById("backupFile").value;
+        const confirmation = document.getElementById("confirmation").value.trim();
+        if (!filename) { alert("Please select a backup file."); return false; }
+        if (confirmation !== "RESTORE") { alert("Please type RESTORE correctly."); return false; }
+        return confirm("WARNING: This will replace existing database contents.\n\nSelected backup: " + filename + "\n\nA safety backup will be created first.\n\nDo you want to continue?");
+    }
+</script>
+</body>
+</html>

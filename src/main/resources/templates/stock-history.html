@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock History - US Computers</title>
+
+    <!-- Modern Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --radius-lg: 14px;
+            --radius-md: 8px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.06), 0 2px 4px -2px rgb(0 0 0 / 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 32px 20px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* Header Section */
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .title-group h2 {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 4px 0;
+            letter-spacing: -0.02em;
+        }
+
+        .title-group p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            font-family: inherit;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            transition: all 0.18s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: #ffffff;
+            color: var(--text-main);
+            border-color: var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        /* Main Card */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        /* Toolbar */
+        .card-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: #ffffff;
+        }
+
+        .toolbar-filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .search-box {
+            position: relative;
+            width: 100%;
+            max-width: 310px;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 12px 9px 38px;
+            font-size: 0.875rem;
+            font-family: inherit;
+            color: var(--text-main);
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+        }
+
+        .search-input:focus {
+            background-color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .type-filter {
+            padding: 9px 12px;
+            font-family: inherit;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-main);
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .type-filter:focus {
+            border-color: var(--primary);
+        }
+
+        .record-count {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: #f1f5f9;
+            padding: 6px 14px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        /* Table Styles */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 980px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 15px 18px;
+            font-size: 0.875rem;
+            color: var(--text-main);
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: background-color 0.15s ease;
+        }
+
+        tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .qty-num {
+            font-variant-numeric: tabular-nums;
+            font-weight: 500;
+            color: #475569;
+        }
+
+        .qty-changed {
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .qty-new {
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            color: #0f172a;
+            background: #f1f5f9;
+            padding: 3px 9px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        /* Adjustment Type Badges */
+        .type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 999px;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+        }
+
+        .type-add {
+            background-color: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+
+        .type-return {
+            background-color: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
+
+        .type-remove {
+            background-color: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        .type-sale {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+
+        .reason-text {
+            color: #334155;
+            max-width: 240px;
+        }
+
+        .user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.825rem;
+            font-weight: 500;
+            color: #475569;
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            padding: 3px 9px;
+            border-radius: 6px;
+        }
+
+        .date-text {
+            color: var(--text-muted);
+            font-size: 0.825rem;
+            white-space: nowrap;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 56px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state svg {
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 6px 0;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .empty-state p {
+            margin: 0;
+            font-size: 0.875rem;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 16px 12px;
+            }
+
+            .card-toolbar {
+                padding: 14px 16px;
+            }
+
+            .search-box,
+            .type-filter {
+                max-width: 100%;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="title-group">
+            <h2>Stock Adjustment History</h2>
+            <p>US Computers • Audit log of all stock additions, removals, sales, and returns</p>
+        </div>
+
+        <div class="header-actions">
+            <a th:href="@{/products}" class="btn btn-secondary">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                Back to Products
+            </a>
+
+            <a th:href="@{/stock/adjust}" class="btn btn-primary">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                </svg>
+                Adjust Stock
+            </a>
+        </div>
+    </div>
+
+    <!-- Main History Card -->
+    <div class="card">
+
+        <!-- Toolbar -->
+        <div class="card-toolbar">
+            <div class="toolbar-filters">
+                <div class="search-box">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input type="text" id="historySearch" class="search-input" placeholder="Search product, reason, or user...">
+                </div>
+
+                <select id="typeFilter" class="type-filter">
+                    <option value="ALL">All Types</option>
+                    <option value="ADD">ADD</option>
+                    <option value="REMOVE">REMOVE</option>
+                    <option value="SALE">SALE</option>
+                    <option value="RETURN">RETURN</option>
+                </select>
+            </div>
+
+            <div class="record-count">
+                Total Records: <span th:text="${histories != null ? #lists.size(histories) : 0}">0</span>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="historyTable">
+                <thead>
+                <tr>
+                    <th>Product</th>
+                    <th class="text-center">Previous Stock</th>
+                    <th>Adjustment Type</th>
+                    <th class="text-center">Changed Qty</th>
+                    <th class="text-center">New Stock</th>
+                    <th>Reason</th>
+                    <th>Recorded By</th>
+                    <th>Date and Time</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr class="history-row"
+                    th:each="history : ${histories}"
+                    th:attr="data-type=${history.adjustmentType}">
+
+                    <td class="product-name" th:text="${history.product.productName}"></td>
+
+                    <td class="text-center qty-num" th:text="${history.previousQuantity}"></td>
+
+                    <td>
+                        <span th:if="${history.adjustmentType == 'RETURN'}" class="type-badge type-return">
+                            RETURN
+                        </span>
+
+                        <span th:if="${history.adjustmentType == 'ADD'}" class="type-badge type-add">
+                            ADD
+                        </span>
+
+                        <span th:if="${history.adjustmentType == 'REMOVE'}" class="type-badge type-remove">
+                            REMOVE
+                        </span>
+
+                        <span th:if="${history.adjustmentType == 'SALE'}" class="type-badge type-sale">
+                            SALE
+                        </span>
+                    </td>
+
+                    <td class="text-center qty-changed" th:text="${history.changedQuantity}"></td>
+
+                    <td class="text-center">
+                        <span class="qty-new" th:text="${history.newQuantity}"></span>
+                    </td>
+
+                    <td class="reason-text" th:text="${history.reason}"></td>
+
+                    <td>
+                        <span class="user-chip"
+                              th:text="${history.username != null ? history.username : 'Not recorded'}">
+                        </span>
+                    </td>
+
+                    <td class="date-text"
+                        th:text="${history.createdAt != null ? #temporals.format(history.createdAt, 'yyyy-MM-dd HH:mm:ss') : 'Not available'}">
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(histories)}">
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <svg width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <h3>No stock adjustment history available</h3>
+                            <p>Stock adjustments, sales, and returns will appear here automatically.</p>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Client-Side Search & Type Filter -->
+<script>
+    const searchInput = document.getElementById('historySearch');
+    const typeFilter = document.getElementById('typeFilter');
+
+    function filterHistoryTable() {
+        const query = searchInput.value.toLowerCase().trim();
+        const selectedType = typeFilter.value;
+        const rows = document.querySelectorAll('#historyTable tbody tr.history-row');
+
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            const rowType = row.getAttribute('data-type');
+
+            const matchesSearch = text.includes(query);
+            const matchesType = selectedType === 'ALL' || rowType === selectedType;
+
+            row.style.display = (matchesSearch && matchesType) ? '' : 'none';
+        });
+    }
+
+    searchInput.addEventListener('input', filterHistoryTable);
+    typeFilter.addEventListener('change', filterHistoryTable);
+</script>
+
+</body>
+</html>

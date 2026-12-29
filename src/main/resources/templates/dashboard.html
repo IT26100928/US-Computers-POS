@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US Computers POS - Dashboard</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-surface: #ffffff;
+            --sidebar-bg: #0f172a;
+            --sidebar-hover: #1e293b;
+            --primary: #2563eb;
+            --primary-light: #eff6ff;
+            --primary-dark: #1d4ed8;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            --success: #10b981;
+            --success-light: #ecfdf5;
+            --warning: #f59e0b;
+            --warning-light: #fffbeb;
+            --purple: #8b5cf6;
+            --purple-light: #f5f3ff;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            --shadow-hover: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 50;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+        }
+
+        .brand-text h2 {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+        }
+
+        .brand-text span {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .sidebar-nav {
+            padding: 16px 12px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #64748b;
+            padding: 14px 12px 6px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 8px;
+            margin-bottom: 2px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link i {
+            width: 18px;
+            text-align: center;
+            font-size: 15px;
+            color: #94a3b8;
+            transition: color 0.2s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--sidebar-hover);
+            color: #ffffff;
+        }
+
+        .nav-link.active {
+            background-color: var(--primary);
+        }
+
+        .nav-link:hover i, .nav-link.active i {
+            color: #ffffff;
+        }
+
+        /* Main Content Area */
+        .main-wrapper {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        /* Topbar Header */
+        .topbar {
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .page-title h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #059669;
+            background-color: var(--success-light);
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-top: 2px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background-color: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: right;
+        }
+
+        .user-info .user-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            display: block;
+        }
+
+        .role-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--primary);
+            background-color: var(--primary-light);
+            padding: 2px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .logout-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--danger-light);
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background-color: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        /* Dashboard Content Container */
+        .content {
+            padding: 28px 32px;
+            max-width: 1320px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Welcome Banner */
+        .welcome-banner {
+            background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 100%);
+            color: white;
+            padding: 26px 30px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow-md);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .welcome-banner h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .welcome-banner p {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .quick-sale-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #ffffff;
+            color: #1e3a8a;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 12px 22px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .quick-sale-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Section Titles */
+        .section-block {
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .section-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .section-header span {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: #e2e8f0;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        /* KPI Summary Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .kpi-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .kpi-info p {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .kpi-info h2 {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.02em;
+        }
+
+        .kpi-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .icon-blue { background: var(--primary-light); color: var(--primary); }
+        .icon-green { background: var(--success-light); color: var(--success); }
+        .icon-purple { background: var(--purple-light); color: var(--purple); }
+        .icon-red { background: var(--danger-light); color: var(--danger); }
+        .icon-amber { background: var(--warning-light); color: var(--warning); }
+
+        .kpi-card.warning-card {
+            border-color: #fecaca;
+            background: linear-gradient(to bottom right, #ffffff, #fef2f2);
+        }
+
+        .alert-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--danger);
+            text-decoration: none;
+        }
+
+        .alert-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Action Module Grid */
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .action-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+            color: var(--text-main);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+        }
+
+        .action-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .action-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+        }
+
+        .action-card:hover .action-icon {
+            transform: scale(1.08);
+        }
+
+        .action-text h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 2px;
+        }
+
+        .action-text span {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Mobile Overlay */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            z-index: 45;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.open {
+                display: block;
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .mobile-toggle {
+                display: block;
+            }
+
+            .topbar {
+                padding: 14px 18px;
+            }
+
+            .content {
+                padding: 20px 16px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .user-info {
+                display: none;
+            }
+
+            .welcome-banner {
+                padding: 20px;
+            }
+
+            .quick-sale-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Mobile Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- Sidebar Navigation -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon">
+            <i class="fa-solid fa-desktop"></i>
+        </div>
+        <div class="brand-text">
+            <h2>US Computers</h2>
+            <span>POS & Inventory</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="#" class="nav-link active">
+            <i class="fa-solid fa-chart-pie"></i> Dashboard
+        </a>
+
+        <div class="nav-label">Sales</div>
+        <a th:href="@{/sales/new}" class="nav-link">
+            <i class="fa-solid fa-cart-plus"></i> Create New Sale
+        </a>
+        <a th:href="@{/sales}" class="nav-link">
+            <i class="fa-solid fa-receipt"></i> View Sales
+        </a>
+        <a th:href="@{/sales-returns}" class="nav-link">
+            <i class="fa-solid fa-rotate-left"></i> Sales Returns
+        </a>
+
+        <div class="nav-label">Cash</div>
+        <a th:href="@{/cash-management}" class="nav-link">
+            <i class="fa-solid fa-wallet"></i> Daily Cash
+        </a>
+        <a th:href="@{/cash-management/closing}" class="nav-link">
+            <i class="fa-solid fa-vault"></i> Cash Closing
+        </a>
+
+        <!-- Admin & Super Admin -->
+        <th:block th:if="${role.toString() == 'SUPER_ADMIN' or role.toString() == 'ADMIN'}">
+            <div class="nav-label">Inventory</div>
+            <a th:href="@{/products}" class="nav-link">
+                <i class="fa-solid fa-boxes-stacked"></i> Products
+            </a>
+            <a th:href="@{/categories}" class="nav-link">
+                <i class="fa-solid fa-tags"></i> Categories
+            </a>
+            <a th:href="@{/suppliers}" class="nav-link">
+                <i class="fa-solid fa-truck-field"></i> Suppliers
+            </a>
+            <a th:href="@{/purchases}" class="nav-link">
+                <i class="fa-solid fa-bag-shopping"></i> Purchases
+            </a>
+            <a th:href="@{/stock/adjust}" class="nav-link">
+                <i class="fa-solid fa-sliders"></i> Stock Adjustment
+            </a>
+            <a th:href="@{/stock/history}" class="nav-link">
+                <i class="fa-solid fa-clock-rotate-left"></i> Stock History
+            </a>
+            <a th:href="@{/expenses}" class="nav-link">
+                <i class="fa-solid fa-money-bill-wave"></i> Expenses
+            </a>
+        </th:block>
+
+        <!-- Super Admin Only -->
+        <th:block th:if="${role.toString() == 'SUPER_ADMIN'}">
+            <div class="nav-label">Administration</div>
+            <a th:href="@{/users}" class="nav-link">
+                <i class="fa-solid fa-users-gear"></i> Users
+            </a>
+            <a th:href="@{/reports/daily}" class="nav-link">
+                <i class="fa-solid fa-file-lines"></i> Daily Report
+            </a>
+            <a th:href="@{/reports/monthly}" class="nav-link">
+                <i class="fa-solid fa-chart-line"></i> Monthly Report
+            </a>
+            <a th:href="@{/database-backup}" class="nav-link">
+                <i class="fa-solid fa-database"></i> Database Backup
+            </a>
+            <a th:href="@{/shop-settings}" class="nav-link">
+                <i class="fa-solid fa-store"></i> Shop Settings
+            </a>
+        </th:block>
+    </nav>
+</aside>
+
+<!-- Main Wrapper -->
+<div class="main-wrapper">
+
+    <!-- Top Header -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <button class="mobile-toggle" onclick="toggleSidebar()" aria-label="Toggle Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="page-title">
+                <h1>Dashboard Overview</h1>
+                <div class="status-badge">
+                    <span class="status-dot"></span> System Online
+                </div>
+            </div>
+        </div>
+
+        <div class="topbar-right">
+            <div class="user-profile">
+                <div class="user-info">
+                    <span class="user-name" th:text="${fullName}">User Name</span>
+                    <span class="role-badge" th:text="${role}">ROLE</span>
+                </div>
+            </div>
+
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="logout-btn">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="content">
+
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+            <div>
+                <h2>Welcome back, <span th:text="${fullName}">User</span>!</h2>
+                <p>US Computers POS system is running smoothly. Manage sales, cash, and inventory below.</p>
+            </div>
+            <a th:href="@{/sales/new}" class="quick-sale-btn">
+                <i class="fa-solid fa-plus"></i> New Sale
+            </a>
+        </div>
+
+        <!-- Inventory Summary: Admin and Super Admin -->
+        <section class="section-block"
+                 th:if="${role.toString() == 'SUPER_ADMIN' or role.toString() == 'ADMIN'}">
+            <div class="section-header">
+                <h3>Inventory Summary</h3>
+                <span>Live Stats</span>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-info">
+                        <p>Total Products</p>
+                        <h2 th:text="${totalProducts}">0</h2>
+                    </div>
+                    <div class="kpi-icon icon-blue">
+                        <i class="fa-solid fa-box"></i>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-info">
+                        <p>Total Stock Quantity</p>
+                        <h2 th:text="${totalStockQuantity}">0</h2>
+                    </div>
+                    <div class="kpi-icon icon-purple">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                </div>
+
+                <div class="kpi-card warning-card">
+                    <div class="kpi-info">
+                        <p>Low Stock Products</p>
+                        <h2 style="color: var(--danger);" th:text="${lowStockCount}">0</h2>
+                        <a th:href="@{/products/low-stock}" class="alert-link">
+                            View Alerts <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="kpi-icon icon-red">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-info">
+                        <p>Total Inventory Value</p>
+                        <h2>
+                            <span style="font-size: 16px; font-weight: 600; color: var(--text-muted);">Rs.</span>
+                            <span th:text="${#numbers.formatDecimal(totalInventoryValue, 1, 2)}">0.00</span>
+                        </h2>
+                    </div>
+                    <div class="kpi-icon icon-green">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sales Management: All Roles -->
+        <section class="section-block">
+            <div class="section-header">
+                <h3>Sales Management</h3>
+            </div>
+
+            <div class="action-grid">
+                <a th:href="@{/sales/new}" class="action-card">
+                    <div class="action-icon icon-blue">
+                        <i class="fa-solid fa-cart-plus"></i>
+                    </div>
+                    <div class="action-text">
+                        <h4>Create New Sale</h4>
+                        <span>Open POS billing</span>
+                    </div>
+                </a>
+
+                <a th:href="@{/sales}" class="action-card">
+                    <div class="action-icon icon-green">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                    <div class="action-text">
+                        <h4>View Sales</h4>
+                        <span>Invoices & history</span>
+                    </div>
+                </a>
+
+                <a th:href="@{/sales-returns}" class="action-card">
+                    <div class="action-icon icon-amber">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </div>
+                    <div class="action-text">
+                        <h4>Sales Returns</h4>
+                        <span>Process refunds</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Cash Management: All Roles -->
+        <section class="section-block">
+            <div class="section-header">
+                <h3>Cash Management</h3>
+            </div>
+
+            <div class="action-grid">
+                <a th:href="@{/cash-management}" class="action-card">
+                    <div class="action-icon icon-green">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <div class="action-text">
+                        <h4>Daily Cash Management</h4>
+                        <span>Cash in & out drawer</span>
+                    </div>
+                </a>
+
+                <a th:href="@{/cash-management/closing}" class="action-card">
+                    <div class="action-icon icon-purple">
+                        <i class="fa-solid fa-vault"></i>
+                    </div>
+                    <div class="action-text">
+                        <h4>Cash Closing</h4>
+                        <span>End-of-day balancing</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Inventory Management: Admin and Super Admin -->
+        <section class="section-block"
+                 th:if="${role.toString() == 'SUPER_ADMIN' or role.toString() == 'ADMIN'}">
+            <div class="section-header">
+                <h3>Inventory Management</h3>
+                <span>Admin</span>
+            </div>
+
+            <div class="action-grid">
+                <a th:href="@{/products}" class="action-card">
+                    <div class="action-icon icon-blue">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                    </div>
+                    <div class="action-text">
+                        <h4>Products</h4>
+                        <span>Manage item catalog</span>
+                    </div>
+                </a>
+
+                <a th:href="@{/suppliers}" class="action-card">
+                    <div class="action-icon icon-purple">
+                        <i class="fa-solid fa-truck-field"></i>
+                    </div>
+                    <div class="action-text">
+                        <h4>Suppliers</h4>
+                        <span>Vendor directory</span>
+                    </div>
+                </a>
+
+                <a th:href="@{/purchases}" class="action-card">
+                    <div class="action-icon icon-green">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                    </div>
+                    <div class="action-text">
+                        <h4>Purchases</h4>
+                        <span>Stock-in & GRN</span>
+                    </div>
+                </a>
+
+                <a th:href="@{/stock/adjust}" class="action-card">
+                    <div class="action-icon icon-amber">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                    <div class="action-text">
+                        <h4>Stock Adjustment</h4>
+                        <span>Manual stock updates</span>
+                    </div>
+                </a>
+
+                <a th:href="@{/stock/history}" class="action-card">
+                    <div class="action-icon icon-blue">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <div class="action-text">
+                        <h4>Stock History</h4>
+                        <span>Movement audit log</span>
+                    </div>
+                </a>
+
+                <a th:href="@{/categories}" class="action-card">
+                    <div class="action-icon icon-purple">
+                        <i class="fa-solid fa-tags"></i>
+                    </div>
+                    <div class="action-text">
+                        <h4>Product Categories</h4>
+                        <span>Organize inventory</span>
+                    </div>
+                </a>
+
+                <a th:href="@{/expenses}" class="action-card">
+                    <div class="action-icon icon-red">
+                        <i class="fa-solid fa-money-bill-wave"></i>
+                    </div>
+                    <div class="action-text">
+                        <h4>Expense Management</h4>
+                        <span>Track shop costs</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Administration: Super Admin Only -->
+        <section class="section-block"
+                 th:if="${role.toString() == 'SUPER_ADMIN'}">
+            <div class="section-header">
+                <h3>Super Admin Administration</h3>
+                <span>Restricted</span>
+            </div>
+
+            <div class="action-grid">
+                <a th:href="@{/users}" class="action-card">
+                    <div class="action-icon icon-blue">
+                        <i class="fa-solid fa-users-gear"></i>
+                    </div>
+                    <div class="action-text">
+                        <h4>User Management</h4>
+                        <span>Accounts & roles</span>
+                    </div>
+                </a>
+
+                <a th:href="@{/reports/daily}" class="action-card">
+                    <div class="action-icon icon-green">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+                    <div class="action-text">
+                        <h4>Daily Report</h4>
+                        <span>Today's summary</span>
+                    </div>
+                </a>
+
+                <a th:href="@{/reports/monthly}" class="action-card">
+                    <div class="action-icon icon-purple">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <div class="action-text">
+                        <h4>Monthly Report</h4>
+                        <span>Profit & sales trends</span>
+                    </div>
+                </a>
+
+                <a th:href="@{/database-backup}" class="action-card">
+                    <div class="action-icon icon-amber">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                    <div class="action-text">
+                        <h4>Database Backup</h4>
+                        <span>Secure data export</span>
+                    </div>
+                </a>
+
+                <a th:href="@{/shop-settings}" class="action-card">
+                    <div class="action-icon icon-blue">
+                        <i class="fa-solid fa-store"></i>
+                    </div>
+                    <div class="action-text">
+                        <h4>Shop Branding Settings</h4>
+                        <span>Logo, name & receipt</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebarOverlay').classList.toggle('open');
+    }
+</script>
+
+</body>
+</html>
